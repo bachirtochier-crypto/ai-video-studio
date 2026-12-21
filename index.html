@@ -1,0 +1,1039 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<title>AI Video Studio</title>
+<style>
+:root{
+--bg:#090b10;
+--panel:#121722;
+--panel2:#0e131c;
+--line:#252e3d;
+--gold:#f5b82e;
+--gold2:#ffd56a;
+--text:#f2f5fa;
+--muted:#929daf;
+--red:#ff6677;
+--green:#57d69a;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(ellipse at top,#17202d 0,#090b10 45%);
+color:var(--text);
+font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+min-height:100vh
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+header{
+height:68px;
+border-bottom:1px solid #202938;
+background:#090b10d9;
+backdrop-filter:blur(14px);
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 max(18px,calc((100vw - 1180px)/2));
+position:sticky;
+top:0;
+z-index:5
+}
+.brand{
+display:flex;
+align-items:center;
+gap:12px;
+font-weight:800;
+letter-spacing:.3px
+}
+.brandmark{
+width:35px;
+height:35px;
+border-radius:11px;
+background:linear-gradient(135deg,var(--gold),#bb7814);
+display:grid;
+place-items:center;
+color:#16120a;
+font-weight:900
+}
+.brand small{
+display:block;
+color:var(--muted);
+font-size:11px;
+font-weight:500;
+letter-spacing:1px
+}
+.pill{
+border:1px solid var(--line);
+border-radius:999px;
+padding:7px 12px;
+color:var(--muted);
+font-size:12px
+}
+main{
+max-width:1180px;
+margin:0 auto;
+padding:30px 18px 70px
+}
+.intro{margin-bottom:25px}
+.intro h1{
+font-size:clamp(27px,4vw,39px);
+line-height:1.15;
+margin:0 0 10px;
+letter-spacing:-1px
+}
+.intro p{
+margin:0;
+color:var(--muted);
+max-width:650px
+}
+.layout{
+display:grid;
+grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr);
+gap:20px;
+align-items:start
+}
+.panel{
+background:linear-gradient(180deg,#141a25,#10151e);
+border:1px solid var(--line);
+border-radius:18px;
+padding:22px;
+box-shadow:0 14px 40px #0003
+}
+.panel h2{font-size:17px;margin:0 0 18px}
+.field{margin-bottom:19px}
+.field label,.labelrow{
+display:flex;
+justify-content:space-between;
+align-items:center;
+font-weight:650;
+font-size:13px;
+margin-bottom:9px
+}
+.hint,.muted{color:var(--muted);font-size:12px;font-weight:400}
+textarea,input[type=text],select{
+width:100%;
+background:#0b1018;
+color:var(--text);
+border:1px solid #2a3444;
+border-radius:11px;
+padding:13px 14px;
+outline:none
+}
+textarea{
+min-height:140px;
+resize:vertical;
+line-height:1.55
+}
+textarea:focus,input:focus,select:focus{
+border-color:#b88a2a;
+box-shadow:0 0 0 3px #f5b82e12
+}
+textarea::placeholder,input::placeholder{color:#667184}
+.grid2{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:13px
+}
+.grid3{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px
+}
+select{
+appearance:none;
+background-image:
+linear-gradient(45deg,transparent 50%,#8792a4 50%),
+linear-gradient(135deg,#8792a4 50%,transparent 50%);
+background-position:calc(100% - 17px) 19px,calc(100% - 12px) 19px;
+background-size:5px 5px;
+background-repeat:no-repeat
+}
+.toggleline{
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#0c1119;
+border:1px solid var(--line);
+border-radius:12px;
+padding:12px 14px
+}
+.toggleline strong{display:block;font-size:13px}
+.toggleline small{color:var(--muted);font-size:11px}
+.switch{
+width:45px;
+height:25px;
+position:relative;
+display:inline-block;
+flex-shrink:0
+}
+.switch input{opacity:0;width:0;height:0}
+.slider{
+position:absolute;
+inset:0;
+border-radius:30px;
+background:#303949;
+transition:.2s
+}
+.slider:before{
+content:"";
+position:absolute;
+width:19px;
+height:19px;
+left:3px;
+top:3px;
+border-radius:50%;
+background:#aab3c0;
+transition:.2s
+}
+.switch input:checked+.slider{background:#a77b1c}
+.switch input:checked+.slider:before{
+transform:translateX(20px);
+background:#fff
+}
+.upload{
+border:1px dashed #38465a;
+background:#0c1119;
+border-radius:12px;
+min-height:100px;
+padding:17px;
+display:flex;
+gap:14px;
+align-items:center
+}
+.upload img{
+max-width:100px;
+max-height:90px;
+object-fit:contain;
+border-radius:8px
+}
+.upload .uploadtext{flex:1}
+.upload strong{font-size:13px}
+.upload p{
+margin:5px 0 0;
+color:var(--muted);
+font-size:12px
+}
+.btn{
+border:1px solid var(--line);
+border-radius:11px;
+padding:11px 15px;
+background:#1a2230;
+color:var(--text);
+font-weight:650
+}
+.btn:hover{filter:brightness(1.12)}
+.btn.gold{
+background:linear-gradient(135deg,var(--gold),#d99720);
+border:0;
+color:#171208
+}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red);border-color:#55303a}
+.btn.full{width:100%;padding:14px}
+.btn.small{font-size:12px;padding:7px 10px}
+.pricebox{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:15px 16px;
+border:1px solid #66501f;
+background:#1a170f;
+border-radius:12px;
+margin:19px 0
+}
+.pricebox span{color:#c4b38c;font-size:12px}
+.price{
+font-size:25px;
+font-weight:800;
+color:var(--gold2)
+}
+.fineprint{font-size:11px;color:var(--muted);margin-top:8px}
+.status{
+margin-top:18px;
+border:1px solid var(--line);
+border-radius:13px;
+padding:15px;
+background:#0c1119;
+display:none
+}
+.status.show{display:block}
+.statushead{
+display:flex;
+justify-content:space-between;
+gap:10px;
+align-items:center
+}
+.status strong{font-size:13px}
+.statusline{
+color:var(--muted);
+font-size:12px;
+margin-top:8px;
+overflow-wrap:anywhere
+}
+.statusbadge{
+font-size:11px;
+color:var(--gold);
+background:#332916;
+border-radius:99px;
+padding:5px 9px
+}
+.player{margin-top:18px;display:none}
+.player.show{display:block}
+.player video{
+width:100%;
+border-radius:12px;
+background:#000;
+max-height:480px
+}
+.history{margin-top:20px}
+.historyhead{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:14px
+}
+.historyhead h2{margin:0}
+.historyitem{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+padding:12px 0;
+border-bottom:1px solid #222b38
+}
+.historyitem:last-child{border:0}
+.historyitem .meta{min-width:0}
+.historyitem strong{
+display:block;
+font-size:13px;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap;
+max-width:270px
+}
+.historyitem small{color:var(--muted);font-size:11px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.notice{
+padding:11px 13px;
+border-radius:10px;
+margin:12px 0;
+font-size:12px;
+display:none
+}
+.notice.show{display:block}
+.notice.error{
+background:#351720;
+color:#ffb6c0;
+border:1px solid #6b2b3c
+}
+.notice.success{
+background:#142c24;
+color:#a6f1cb;
+border:1px solid #24533e
+}
+.notice.info{
+background:#182637;
+color:#b8d7ff;
+border:1px solid #2a4868
+}
+.spinner{
+display:inline-block;
+width:14px;
+height:14px;
+border:2px solid #7d6633;
+border-top-color:var(--gold);
+border-radius:50%;
+animation:spin .7s linear infinite;
+vertical-align:-2px;
+margin-right:7px
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{
+text-align:center;
+color:#626e80;
+font-size:11px;
+padding:25px 15px
+}
+@media(max-width:850px){
+.layout{grid-template-columns:1fr}
+.panel{padding:18px}
+.intro{margin-bottom:20px}
+main{padding-top:23px}
+.layout aside{order:2}
+}
+@media(max-width:480px){
+header{height:58px;padding:0 14px}
+.brand{font-size:14px}
+.brandmark{width:31px;height:31px}
+.pill{font-size:10px;padding:6px 9px}
+main{padding:20px 12px 50px}
+.panel{border-radius:15px;padding:16px}
+.grid2{gap:9px}
+.field{margin-bottom:16px}
+.historyitem{align-items:flex-start;flex-direction:column}
+.historyitem strong{max-width:100%}
+.actions{width:100%}
+.actions .btn{flex:1}
+.price{font-size:23px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">
+<div class="brandmark">AI</div>
+<div>
+AI VIDEO STUDIO
+<small>GENERATIVE VIDEO WORKSPACE</small>
+</div>
+</div>
+<div class="pill">● API-powered rendering</div>
+</header>
+
+<main>
+<section class="intro">
+<h1>Создавайте видео<br>из одного промпта</h1>
+<p>Выберите модель, задайте параметры и запустите генерацию. Стоимость предварительная; итог зависит от тарифа API-провайдера.</p>
+</section>
+
+<div class="layout">
+
+<section class="panel">
+<h2>Настройки генерации</h2>
+
+<div class="field">
+<div class="labelrow">
+<label for="prompt">Описание видео</label>
+<span class="hint" id="charCount">0 / 4000</span>
+</div>
+<textarea id="prompt" maxlength="4000" placeholder="Например: кинематографичный пролёт камеры над ночным портом, контейнерные краны движутся, отражения огней на воде, плавное движение камеры, атмосферный звук моря…"></textarea>
+<div class="hint" style="margin-top:7px">Опишите сцену, движение камеры, стиль и желаемый звук.</div>
+</div>
+
+<div class="grid2">
+<div class="field">
+<label for="model">AI-модель</label>
+<select id="model">
+<option value="HappyWan">HappyWan</option>
+<option value="Kling 4.5">Kling 4.5</option>
+<option value="Seedance 2.5">Seedance 2.5</option>
+</select>
+</div>
+
+<div class="field">
+<label for="resolution">Разрешение</label>
+<select id="resolution">
+<option value="480p">480p</option>
+<option value="720p" selected>720p</option>
+<option value="1080p">1080p</option>
+</select>
+</div>
+
+<div class="field">
+<label for="duration">Длительность</label>
+<select id="duration">
+<option value="5">5 секунд</option>
+<option value="15" selected>15 секунд</option>
+<option value="30">30 секунд</option>
+<option value="45">45 секунд</option>
+</select>
+</div>
+
+<div class="field">
+<label>Режим обработки</label>
+<div class="toggleline">
+<div>
+<strong>Prime ×1.5</strong>
+<small>Ускоренный режим</small>
+</div>
+<label class="switch">
+<input id="prime" type="checkbox">
+<span class="slider"></span>
+</label>
+</div>
+</div>
+</div>
+
+<div class="field">
+<label>Референсное изображение <span class="hint">необязательно</span></label>
+<div class="upload">
+<img id="referencePreview" alt="Превью референса" hidden>
+<div class="uploadtext">
+<strong id="referenceName">Добавьте изображение</strong>
+<p>PNG, JPG или WebP. Изображение передаётся серверу как файл.</p>
+</div>
+<button class="btn small" id="chooseReference" type="button">Выбрать файл</button>
+<button class="btn small ghost" id="removeReference" type="button" hidden>Удалить</button>
+<input id="referenceFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+</div>
+</div>
+
+<div class="notice" id="notice" role="status"></div>
+
+<div class="pricebox">
+<div>
+<span>Ориентировочная стоимость</span>
+<div class="fineprint">Расчёт HappyWan · без гарантии тарифа API</div>
+</div>
+<div class="price" id="price">$1.2855</div>
+</div>
+
+<button class="btn gold full" id="generateBtn" type="button">✦ Сгенерировать видео</button>
+
+<div class="status" id="jobStatus">
+<div class="statushead">
+<strong>Задача <span id="jobId">—</span></strong>
+<span class="statusbadge" id="jobBadge">В очереди</span>
+</div>
+<div class="statusline" id="jobStage">Ожидание ответа сервера…</div>
+<button class="btn danger small" id="cancelBtn" type="button" style="margin-top:12px">Отменить ожидание</button>
+</div>
+
+<div class="player" id="playerBox">
+<h2>Готовое видео</h2>
+<video id="videoPlayer" controls playsinline></video>
+<button class="btn gold full" id="downloadBtn" type="button" style="margin-top:12px">Скачать MP4</button>
+</div>
+
+</section>
+
+<aside>
+<section class="panel">
+<h2>О задаче</h2>
+<p class="muted">Запрос отправляется на серверную функцию. Секретный ключ API хранится только в переменных окружения сервера.</p>
+<div class="notice info show">Для реального рендера настройте VIDEO_API_URL и VIDEO_API_KEY, а также API-адаптер под документацию провайдера.</div>
+<div class="fineprint">
+HappyWan ориентировочный тариф:<br>
+480p — $0.0429/с<br>
+720p — $0.0857/с<br>
+1080p — $0.1714/с<br>
+Prime ×1.5 применяется поверх ставки.
+</div>
+</section>
+
+<section class="panel history">
+<div class="historyhead">
+<h2>История генераций</h2>
+<button class="btn small ghost" id="clearHistory" type="button">Очистить</button>
+</div>
+<div id="historyList">
+<div class="muted">История пока пуста.</div>
+</div>
+</section>
+</aside>
+
+</div>
+</main>
+
+<footer>AI Video Studio · Ваши запросы и история хранятся в этом браузере</footer>
+
+<script>
+(() => {
+'use strict';
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'ai_video_studio_history_v1';
+
+const rates = {
+'480p':0.0429,
+'720p':0.0857,
+'1080p':0.1714
+};
+
+let referenceData = null;
+let activeJob = null;
+let pollTimer = null;
+let currentVideoUrl = null;
+
+const ui = {
+prompt:$('prompt'),
+model:$('model'),
+resolution:$('resolution'),
+duration:$('duration'),
+prime:$('prime'),
+price:$('price'),
+generate:$('generateBtn'),
+status:$('jobStatus'),
+jobId:$('jobId'),
+jobBadge:$('jobBadge'),
+jobStage:$('jobStage'),
+cancel:$('cancelBtn'),
+player:$('playerBox'),
+video:$('videoPlayer'),
+download:$('downloadBtn'),
+notice:$('notice'),
+history:$('historyList')
+};
+
+function estimate(){
+const rate = rates[ui.resolution.value] || rates['720p'];
+const seconds = Number(ui.duration.value) || 15;
+const multiplier = ui.prime.checked ? 1.5 : 1;
+ui.price.textContent = '$' + (rate * seconds * multiplier).toFixed(4);
+}
+
+function showNotice(message,type='info'){
+ui.notice.textContent = message;
+ui.notice.className = 'notice show ' + type;
+}
+
+function hideNotice(){
+ui.notice.className = 'notice';
+ui.notice.textContent = '';
+}
+
+function readHistory(){
+try{
+const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+return Array.isArray(data) ? data : [];
+}catch(e){
+return [];
+}
+}
+
+function saveHistory(items){
+localStorage.setItem(STORAGE_KEY,JSON.stringify(items.slice(0,25)));
+renderHistory();
+}
+
+function addHistory(item){
+const items = readHistory();
+items.unshift(item);
+saveHistory(items);
+}
+
+function escapeHtml(value){
+return String(value ?? '').replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function renderHistory(){
+const items = readHistory();
+
+if(!items.length){
+ui.history.innerHTML = '<div class="muted">История пока пуста.</div>';
+return;
+}
+
+ui.history.innerHTML = items.map(item=>`
+<div class="historyitem">
+<div class="meta">
+<strong title="${escapeHtml(item.prompt)}">${escapeHtml(item.prompt || 'Без промпта')}</strong>
+<small>${escapeHtml(item.model)} · ${escapeHtml(item.resolution)} · ${item.duration} сек · ${escapeHtml(item.created || '')}</small>
+</div>
+<div class="actions">
+<button class="btn small" data-open="${escapeHtml(item.id)}">Открыть</button>
+<button class="btn small" data-repeat="${escapeHtml(item.id)}">Повторить настройки</button>
+<button class="btn small danger" data-delete="${escapeHtml(item.id)}">Удалить</button>
+</div>
+</div>
+`).join('');
+}
+
+function applyHistory(item){
+ui.prompt.value = item.prompt || '';
+ui.model.value = item.model || 'HappyWan';
+ui.resolution.value = item.resolution || '720p';
+ui.duration.value = String(item.duration || 15);
+ui.prime.checked = !!item.prime;
+
+updatePromptCount();
+estimate();
+
+showNotice('Настройки предыдущей генерации восстановлены.','success');
+window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updatePromptCount(){
+$('charCount').textContent = ui.prompt.value.length + ' / 4000';
+}
+
+function setBusy(busy){
+ui.generate.disabled = busy;
+ui.generate.innerHTML = busy
+? '<span class="spinner"></span>Запрос обрабатывается…'
+: '✦ Сгенерировать видео';
+}
+
+function showJob(jobId,stage,status){
+ui.status.classList.add('show');
+ui.jobId.textContent = jobId || '—';
+ui.jobBadge.textContent = status || 'В процессе';
+ui.jobStage.textContent = stage || 'Ожидание обновления…';
+}
+
+function stopPolling(){
+if(pollTimer){
+clearTimeout(pollTimer);
+pollTimer = null;
+}
+}
+
+async function apiRequest(payload){
+const response = await fetch('/api/generate',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify(payload)
+});
+
+let data;
+
+try{
+data = await response.json();
+}catch(e){
+throw new Error('Сервер вернул некорректный ответ.');
+}
+
+if(!response.ok || data.error){
+throw new Error(data.error || `Ошибка сервера (${response.status})`);
+}
+
+return data;
+}
+
+async function generate(){
+hideNotice();
+
+const prompt = ui.prompt.value.trim();
+
+if(!prompt){
+showNotice('Введите описание видео перед генерацией.','error');
+ui.prompt.focus();
+return;
+}
+
+if(prompt.length < 3){
+showNotice('Промпт слишком короткий. Добавьте больше деталей.','error');
+ui.prompt.focus();
+return;
+}
+
+if(activeJob){
+showNotice('Дождитесь завершения или отмените текущую задачу.','error');
+return;
+}
+
+setBusy(true);
+ui.player.classList.remove('show');
+
+showJob(
+'создание…',
+'Отправка запроса на сервер…',
+'Отправка'
+);
+
+const settings = {
+prompt,
+model:ui.model.value,
+resolution:ui.resolution.value,
+duration:Number(ui.duration.value),
+prime:ui.prime.checked
+};
+
+const historyItem = {
+id:Date.now().toString(),
+...settings,
+created:new Date().toLocaleString(),
+estimatedPrice:ui.price.textContent,
+jobId:null,
+videoUrl:null
+};
+
+try{
+const result = await apiRequest({
+action:'generate',
+...settings,
+reference:referenceData
+});
+
+if(!result.jobId){
+throw new Error('Сервер не вернул идентификатор задачи.');
+}
+
+activeJob = {
+jobId:result.jobId,
+historyId:historyItem.id
+};
+
+historyItem.jobId = result.jobId;
+
+addHistory(historyItem);
+
+showJob(
+result.jobId,
+result.stage || 'Задача создана, проверяем статус…',
+result.status || 'В процессе'
+);
+
+showNotice('Задача принята. Статус будет обновляться автоматически.','success');
+
+pollStatus();
+
+}catch(error){
+showJob('—','Не удалось запустить генерацию.','Ошибка');
+showNotice(error.message || 'Ошибка запуска генерации.','error');
+setBusy(false);
+}
+}
+
+async function pollStatus(){
+if(!activeJob)return;
+
+const job = activeJob;
+
+try{
+const result = await apiRequest({
+action:'status',
+jobId:job.jobId
+});
+
+if(!activeJob || activeJob.jobId !== job.jobId)return;
+
+showJob(
+job.jobId,
+result.stage || result.status || 'Обработка…',
+result.status || 'В процессе'
+);
+
+if(
+result.status === 'completed' ||
+result.status === 'succeeded' ||
+result.status === 'success'
+){
+if(!result.videoUrl){
+throw new Error('Задача завершена, но сервер не вернул ссылку на видео.');
+}
+
+currentVideoUrl = result.videoUrl;
+ui.video.src = currentVideoUrl;
+ui.player.classList.add('show');
+
+ui.jobBadge.textContent = 'Готово';
+ui.jobStage.textContent = 'Видео успешно сгенерировано.';
+
+updateHistoryVideo(job.historyId,currentVideoUrl);
+
+activeJob = null;
+setBusy(false);
+
+showNotice('Видео готово!','success');
+return;
+}
+
+if(['failed','error','cancelled'].includes(result.status)){
+activeJob = null;
+setBusy(false);
+
+showNotice(
+result.error || result.message || 'Генерация завершилась с ошибкой.',
+'error'
+);
+
+return;
+}
+
+pollTimer = setTimeout(pollStatus,4000);
+
+}catch(error){
+ui.jobStage.textContent =
+'Не удалось проверить статус: ' +
+error.message +
+' Повтор через 6 секунд.';
+
+pollTimer = setTimeout(pollStatus,6000);
+}
+}
+
+function updateHistoryVideo(id,url){
+const items = readHistory();
+const item = items.find(x=>x.id === id);
+
+if(item){
+item.videoUrl = url;
+saveHistory(items);
+}
+}
+
+async function cancelJob(){
+if(!activeJob)return;
+
+const job = activeJob;
+
+stopPolling();
+ui.cancel.disabled = true;
+
+try{
+const result = await apiRequest({
+action:'cancel',
+jobId:job.jobId
+});
+
+showJob(
+job.jobId,
+result.stage || 'Ожидание отменено',
+result.status || 'Отменено'
+);
+
+activeJob = null;
+setBusy(false);
+
+showNotice('Запрос отмены отправлен.','success');
+
+}catch(error){
+showNotice('Не удалось отменить задачу: ' + error.message,'error');
+pollTimer = setTimeout(pollStatus,4000);
+}finally{
+ui.cancel.disabled = false;
+}
+}
+
+function downloadVideo(){
+if(!currentVideoUrl){
+showNotice('Сначала дождитесь готового видео.','error');
+return;
+}
+
+const a = document.createElement('a');
+a.href = currentVideoUrl;
+a.download = 'ai-video.mp4';
+a.target = '_blank';
+a.rel = 'noopener';
+
+document.body.appendChild(a);
+a.click();
+a.remove();
+}
+
+function chooseFile(){
+$('referenceFile').click();
+}
+
+function loadReference(file){
+if(!file)return;
+
+if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+showNotice('Поддерживаются только PNG, JPG и WebP.','error');
+return;
+}
+
+if(file.size > 10 * 1024 * 1024){
+showNotice('Размер изображения не должен превышать 10 МБ.','error');
+return;
+}
+
+const reader = new FileReader();
+
+reader.onload = ()=>{
+referenceData = reader.result;
+$('referencePreview').src = referenceData;
+$('referencePreview').hidden = false;
+$('referenceName').textContent = file.name;
+$('removeReference').hidden = false;
+hideNotice();
+};
+
+reader.onerror = ()=>{
+showNotice('Не удалось прочитать изображение.','error');
+};
+
+reader.readAsDataURL(file);
+}
+
+function removeReference(){
+referenceData = null;
+$('referencePreview').src = '';
+$('referencePreview').hidden = true;
+$('referenceName').textContent = 'Добавьте изображение';
+$('referenceFile').value = '';
+$('removeReference').hidden = true;
+}
+
+ui.prompt.addEventListener('input',updatePromptCount);
+
+[
+ui.model,
+ui.resolution,
+ui.duration,
+ui.prime
+].forEach(el=>el.addEventListener('change',estimate));
+
+ui.generate.addEventListener('click',generate);
+ui.cancel.addEventListener('click',cancelJob);
+ui.download.addEventListener('click',downloadVideo);
+
+$('chooseReference').addEventListener('click',chooseFile);
+
+$('referenceFile').addEventListener('change',e=>{
+loadReference(e.target.files[0]);
+});
+
+$('removeReference').addEventListener('click',removeReference);
+
+$('clearHistory').addEventListener('click',()=>{
+if(confirm('Удалить всю историю генераций из этого браузера?')){
+localStorage.removeItem(STORAGE_KEY);
+renderHistory();
+}
+});
+
+ui.history.addEventListener('click',e=>{
+const open = e.target.closest('[data-open]');
+const repeat = e.target.closest('[data-repeat]');
+const del = e.target.closest('[data-delete]');
+
+const id =
+(open || repeat || del)?.dataset.open ||
+(open || repeat || del)?.dataset.repeat ||
+(open || repeat || del)?.dataset.delete;
+
+if(!id)return;
+
+const item = readHistory().find(x=>x.id === id);
+
+if(!item)return;
+
+if(open){
+if(item.videoUrl){
+currentVideoUrl = item.videoUrl;
+ui.video.src = item.videoUrl;
+ui.player.classList.add('show');
+
+window.scrollTo({
+top:ui.player.offsetTop,
+behavior:'smooth'
+});
+}else{
+showNotice('Для этой записи готовое видео ещё недоступно.','info');
+
+showJob(
+item.jobId || '—',
+'Запись из истории.',
+'Сохранённая'
+);
+}
+}else if(repeat){
+applyHistory(item);
+}else if(del){
+saveHistory(readHistory().filter(x=>x.id !== id));
+}
+});
+
+updatePromptCount();
+estimate();
+renderHistory();
+
+})();
+</script>
+</body>
+</html>
