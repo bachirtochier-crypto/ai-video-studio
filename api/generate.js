@@ -15,7 +15,8 @@
 // POST { action: "cancel", jobId }
 
 const FAL_API_KEY = process.env.VIDEO_API_KEY;
-const FAL_API_URL = process.env.VIDEO_API_URL;
+const FAL_API_URL = 'https://queue.fal.run/fal-ai/kling-video/v2.5-turbo/pro/text-to-video
+
 
 const ALLOWED_METHODS = ["POST", "OPTIONS"];
 
