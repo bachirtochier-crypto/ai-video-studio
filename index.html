@@ -1081,7 +1081,7 @@ renderHistory();
       body: JSON.stringify({ email, password })
     });
     const d = await r.json();
-    if (!r.ok) throw new Error(d.msg || d.error_description || d.error || "Ошибка входа");
+        if (!r.ok) throw new Error(d.msg || d.message || d.error_description || d.error || d.code || ("HTTP " + r.status));
     if (d.access_token) save(d);
     return d;
   }
