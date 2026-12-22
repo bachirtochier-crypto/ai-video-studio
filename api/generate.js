@@ -110,6 +110,22 @@ exports.handler = async function (event) {
     }
 
     const action = String(body.action || "generate").toLowerCase();
+    const sbUrl = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
+    const sbKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    const token = String((event.headers && (event.headers.authorization || event.headers.Authorization)) || "").replace(/^Bearer\s+/i, "").trim();
+    if (!token) return jsonResponse(401, { success: false, error: "Войдите в аккаунт" }, headers);
+    const userRes = await fetch(`${sbUrl}/auth/v1/user`, { headers: { apikey: sbKey, Authorization: `Bearer ${token}` } });
+    if (!userRes.ok) return jsonResponse(401, { success: false, error: "Сессия истекла" }, headers);
+    const user = await userRes.json();
+    if (action === "generate") {
+        const rpcRes = await fetch(`${sbUrl}/rest/v1/rpc/consume_credit`, {
+            method: "POST",
+            headers: { apikey: sbKey, Authorization: `Bearer ${sbKey}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ p_user_id: user.id })
+        });
+        const left = await rpcRes.json();
+        if (!rpcRes.ok || left === null) return jsonResponse(402, { success: false, error: "Недостаточно кредитов" }, headers);
+    }
 
     try {
         if (action === "generate") {
