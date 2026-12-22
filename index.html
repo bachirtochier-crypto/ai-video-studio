@@ -1035,5 +1035,79 @@ renderHistory();
 
 })();
 </script>
+  <script>
+(() => {
+  const SB_URL = ["https:/", "wjykcxiypimatuciyunt.supabase.co"].join("/");
+      const SB_KEY = "sb_publishable_ZngvnCimZFEsTsDXbzrKQg_4FiBQffY";
+  const STORE_KEY = "avs_sb_session";
+
+  const origFetch = window.fetch.bind(window);
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch (_) {}
+
+  window.fetch = (input, init = {}) => {
+    const url = typeof input === "string" ? input : (input && input.url) || "";
+    if (url.includes("/.netlify/functions/generate") && session && session.access_token) {
+      const headers = new Headers(init.headers || {});
+      headers.set("Authorization", "Bearer " + session.access_token);
+      init = Object.assign({}, init, { headers });
+    }
+    return origFetch(input, init);
+  };
+
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;top:12px;right:12px;z-index:9999;background:#141418;color:#fff;border:1px solid #2e2e38;border-radius:12px;padding:10px 12px;font:13px/1.4 sans-serif;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.45)";
+  document.body.appendChild(box);
+
+  function save(s) {
+    session = s;
+    if (s) localStorage.setItem(STORE_KEY, JSON.stringify(s));
+    else localStorage.removeItem(STORE_KEY);
+  }
+
+  async function loadCredits() {
+    if (!session || !session.user) return 0;
+    const r = await origFetch(`${SB_URL}/rest/v1/profiles?id=eq.${session.user.id}&select=credits`, {
+      headers: { apikey: SB_KEY, Authorization: "Bearer " + session.access_token }
+    });
+    const rows = r.ok ? await r.json() : [];
+    return rows[0] ? rows[0].credits : 0;
+  }
+
+  async function authCall(path, email, password) {
+    const r = await origFetch(`${SB_URL}/auth/v1/${path}`, {
+      method: "POST",
+      headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.msg || d.error_description || d.error || "Ошибка входа");
+    if (d.access_token) save(d);
+    return d;
+  }
+
+  async function render(msg = "") {
+    if (session && session.access_token) {
+      const credits = await loadCredits();
+      box.innerHTML = `<div><b>${session.user.email}</b></div><div>Кредитов: <b>${credits}</b></div><button id="avs-out" style="margin-top:6px;width:100%;padding:6px;border-radius:8px;border:0;cursor:pointer">Выйти</button>`;
+      box.querySelector("#avs-out").onclick = () => { save(null); render(); };
+      return;
+    }
+    box.innerHTML = `<input id="avs-em" type="email" placeholder="Email" style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:6px;border-radius:8px;border:1px solid #333;background:#0b0b0e;color:#fff"><input id="avs-pw" type="password" placeholder="Пароль (от 6 символов)" style="width:100%;box-sizing:border-box;margin-bottom:6px;padding:6px;border-radius:8px;border:1px solid #333;background:#0b0b0e;color:#fff"><div style="display:flex;gap:6px"><button id="avs-in" style="flex:1;padding:6px;border-radius:8px;border:0;background:#facc15;color:#111;font-weight:600;cursor:pointer">Войти</button><button id="avs-up" style="flex:1;padding:6px;border-radius:8px;border:1px solid #444;background:transparent;color:#fff;cursor:pointer">Регистрация</button></div>${msg ? `<div style="margin-top:6px;color:#fbbf24">${msg}</div>` : ""}`;
+    const go = async (mode) => {
+      const email = box.querySelector("#avs-em").value.trim();
+      const pw = box.querySelector("#avs-pw").value;
+      try {
+        const d = await authCall(mode, email, pw);
+        render(d.access_token ? "" : "Проверьте почту для подтверждения");
+      } catch (e) { render(e.message); }
+    };
+    box.querySelector("#avs-in").onclick = () => go("token?grant_type=password");
+    box.querySelector("#avs-up").onclick = () => go("signup");
+  }
+  render();
+})();
+</script>
+
 </body>
 </html>
