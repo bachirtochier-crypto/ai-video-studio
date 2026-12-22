@@ -1058,7 +1058,8 @@ renderHistory();
 
   const box = document.createElement("div");
     box.style.cssText = "background:#141418;color:#fff;border:1px solid #252e3d;border-radius:14px;padding:12px;margin:12px auto;width:calc(100% - 24px);max-width:460px;box-sizing:border-box;font:13px/1.4 sans-serif";
-  document.body.prepend(box);
+    document.body.append(box);
+
 
   function save(s) {
     session = s;
